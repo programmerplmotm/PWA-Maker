@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>PWA Builder — تحويل HTML إلى تطبيق</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#131b2e;--panel2:#19243a;--line:#293650;--text:#edf2ff;--muted:#aab6cc;--accent:#7c9cff;--accent2:#9b87ff;--good:#43c59e;--bad:#ff7b86}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 85% -10%,#25335d 0,transparent 60%),var(--bg);color:var(--text);font:15px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:auto;padding:32px 18px 60px}.hero{margin-bottom:24px}.eyebrow{color:#a9baff;font-size:13px;font-weight:700;letter-spacing:.04em}.hero h1{font-size:clamp(28px,5vw,42px);line-height:1.2;margin:8px 0}.hero p{color:var(--muted);margin:8px 0 0;max-width:720px}
+.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}.panel{background:linear-gradient(160deg,#172239,#111a2b);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 18px 50px #0002}.panel h2{font-size:18px;margin:0 0 15px}.field{margin:14px 0}.field label{display:block;font-weight:650;margin-bottom:7px}.hint{color:var(--muted);font-size:12px;margin-top:5px}
+input[type=text],input[type=color],.filebox{width:100%;border:1px solid #35445f;background:#0e1728;color:var(--text);border-radius:11px;padding:11px 12px;font:inherit}
+input[type=color]{height:45px;padding:5px;cursor:pointer}.filebox{display:block;border-style:dashed;cursor:pointer}.filebox input{width:100%;margin-top:8px;color:var(--muted)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.preview{display:flex;align-items:center;gap:14px;padding:14px;background:#0e1728;border:1px solid var(--line);border-radius:14px;margin-top:14px}.preview img{width:64px;height:64px;border-radius:15px;object-fit:cover;background:#fff}.preview strong{display:block}.preview small{color:var(--muted)}
+.checks{display:grid;gap:10px;margin:16px 0}.check{display:flex;align-items:flex-start;gap:9px;color:var(--muted);font-size:14px}.check input{margin-top:6px;accent-color:var(--accent)}
+button{border:0;border-radius:12px;padding:13px 18px;background:linear-gradient(100deg,var(--accent),var(--accent2));color:#081020;font-weight:800;font:inherit;cursor:pointer;width:100%;transition:.15s}button:hover{filter:brightness(1.08);transform:translateY(-1px)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}.status{min-height:25px;color:var(--muted);font-size:13px;margin-top:12px}.status.good{color:var(--good)}.status.bad{color:var(--bad)}
+.steps{display:grid;gap:12px}.step{display:flex;gap:11px;align-items:flex-start}.num{flex:0 0 27px;height:27px;border-radius:9px;background:#26365b;color:#cbd7ff;display:grid;place-items:center;font-weight:800}.step p{margin:0;color:var(--muted);font-size:14px}.step b{color:var(--text)}
+.note{margin-top:18px;border:1px solid #665a35;background:#302a1b;color:#e9d9a8;padding:12px 14px;border-radius:12px;font-size:13px}
+footer{color:#71809b;text-align:center;font-size:12px;margin-top:22px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.wrap{padding-top:22px}.panel{padding:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+<div class="eyebrow">أداة تعمل محلياً داخل المتصفح</div>
+<h1>PWA Builder</h1>
+<p>حوّل صفحة HTML إلى مشروع Progressive Web App قابل للتثبيت. ارفع ملف HTML وأيقونة التطبيق، ثم نزّل المشروع كاملاً بصيغة ZIP.</p>
+</header>
+
+<div class="layout">
+<section class="panel">
+<h2>إعداد المشروع</h2>
+<div class="field">
+<label for="htmlFile">1. ملف HTML الأصلي</label>
+<div class="filebox">اختر ملف الصفحة
+<input id="htmlFile" type="file" accept=".html,.htm,text/html">
+</div>
+<div class="hint" id="htmlInfo">لم يتم اختيار ملف بعد.</div>
+</div>
+<div class="field">
+<label for="iconFile">2. صورة أيقونة التطبيق</label>
+<div class="filebox">اختر صورة (PNG أو JPG أو WebP)
+<input id="iconFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+</div>
+<div class="hint">سيتم إنشاء نسختين 192×192 و512×512 تلقائياً مع الحفاظ على تناسب الصورة.</div>
+<div class="preview" id="iconPreview" hidden>
+<img id="previewImg" alt="معاينة الأيقونة">
+<div><strong id="previewName">أيقونة التطبيق</strong><small>معاينة الصورة</small></div>
+</div>
+</div>
+<div class="field">
+<label for="appName">اسم التطبيق</label>
+<input id="appName" type="text" maxlength="60" placeholder="مثال: تطبيقي">
+</div>
+<div class="field">
+<label for="shortName">الاسم المختصر</label>
+<input id="shortName" type="text" maxlength="20" placeholder="مثال: تطبيقي">
+</div>
+<div class="row">
+<div class="field">
+<label for="themeColor">لون الواجهة</label>
+<input id="themeColor" type="color" value="#111827">
+</div>
+<div class="field">
+<label for="bgColor">لون الخلفية</label>
+<input id="bgColor" type="color" value="#111827">
+</div>
+</div>
+<div class="checks">
+<label class="check"><input type="checkbox" id="addTheme" checked> إضافة لون المتصفح إلى الصفحة.</label>
+<label class="check"><input type="checkbox" id="addSW" checked> تسجيل Service Worker لدعم التخزين المؤقت.</label>
+</div>
+<button id="buildBtn" disabled>إنشاء المشروع وتنزيل ZIP</button>
+<div class="status" id="status" role="status" aria-live="polite">اختر ملف HTML وصورة الأيقونة للبدء.</div>
+</section>
+
+<aside class="panel">
+<h2>ما الذي ستحصل عليه؟</h2>
+<div class="steps">
+<div class="step"><span class="num">1</span><p><b>index.html</b><br>ملفك الأصلي بعد إضافة ربط Manifest وتهيئة PWA. يتم الإبقاء على أكواد CSS وJavaScript ووظائف الصفحة.</p></div>
+<div class="step"><span class="num">2</span><p><b>manifest.json</b><br>اسم التطبيق وألوانه وطريقة عرضه وأيقوناته.</p></div>
+<div class="step"><span class="num">3</span><p><b>sw.js</b><br>ملف Service Worker بسيط لتخزين الصفحة والملفات الأساسية مؤقتاً.</p></div>
+<div class="step"><span class="num">4</span><p><b>icons/</b><br>أيقونتان PNG بمقاسي 192 و512 بكسل مولّدتان من الصورة التي رفعتها.</p></div>
+<div class="step"><span class="num">5</span><p><b>README.txt</b><br>إرشادات تشغيل ونشر المشروع على استضافة HTTPS.</p></div>
+</div>
+<div class="note">تنبيه: هذه النسخة تستقبل ملف HTML وصورة فقط. إذا كانت الصفحة تعتمد على ملفات محلية منفصلة مثل CSS أو JavaScript أو صور بجانب HTML، فستحتاج إلى رفع تلك الملفات أيضاً أو تضمينها داخل HTML قبل التحويل. الروابط الخارجية تبقى كما هي.</div>
+</aside>
+</div>
+<footer>لا يتم رفع ملفاتك إلى خادم. المعالجة وإنشاء ZIP يتمان داخل المتصفح.</footer>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+let htmlFile = null, iconFile = null;
+function updateReady(){
+  $('buildBtn').disabled = !(htmlFile && iconFile);
+}
+$('htmlFile').addEventListener('change', async e => {
+  htmlFile = e.target.files[0] || null;
+  $('htmlInfo').textContent = htmlFile ? `${htmlFile.name} — ${formatBytes(htmlFile.size)}` : 'لم يتم اختيار ملف بعد.';
+  if(htmlFile && !$('appName').value) $('appName').value = htmlFile.name.replace(/\.(html?|HTML?)$/,'').replace(/[-_]+/g,' ');
+  if(htmlFile && !$('shortName').value) $('shortName').value = htmlFile.name.replace(/\.(html?|HTML?)$/,'').slice(0,20);
+  updateReady();
+});
+$('iconFile').addEventListener('change', async e => {
+  iconFile = e.target.files[0] || null;
+  if(iconFile){
+    $('previewImg').src = URL.createObjectURL(iconFile);
+    $('previewName').textContent = iconFile.name;
+    $('iconPreview').hidden = false;
+  } else $('iconPreview').hidden = true;
+  updateReady();
+});
+function formatBytes(n){return n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB'}
+function escapeHtmlText(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function safeFileName(s){return s.replace(/[\\/:*?"<>|]/g,'').trim() || 'MyApp';}
+function injectPwa(source, theme, addTheme, addSW){
+  let out = source;
+  const manifest = '<link rel="manifest" href="./manifest.json">';
+  // Preserve existing content and avoid adding a duplicate manifest link.
+  if(!/<link\b[^>]*rel\s*=\s*["']?manifest\b/i.test(out)){
+    if(/<\/head\s*>/i.test(out)) out = out.replace(/<\/head\s*>/i, manifest+'\n</head>');
+    else out = manifest+'\n'+out;
+  }
+  if(addTheme && !/<meta\b[^>]*name\s*=\s*["']theme-color["']/i.test(out)){
+    const meta = `<meta name="theme-color" content="${theme}">`;
+    if(/<\/head\s*>/i.test(out)) out = out.replace(/<\/head\s*>/i, meta+'\n</head>');
+    else out = meta+'\n'+out;
+  }
+  if(addSW && !/serviceWorker\.register\s*\(/.test(out)){
+    const script = `<script>\nif ('serviceWorker' in navigator) {\n  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(console.error));\n}\n<\/script>`;
+    if(/<\/body\s*>/i.test(out)) out = out.replace(/<\/body\s*>/i, script+'\n</body>');
+    else out += '\n'+script;
+  }
+  return out;
+}
+async function makeIcon(file, size){
+  const bitmap = await createImageBitmap(file);
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = $('bgColor').value;
+  ctx.fillRect(0,0,size,size);
+  const scale = Math.min(size/bitmap.width,size/bitmap.height)*0.82;
+  const w=bitmap.width*scale,h=bitmap.height*scale;
+  ctx.drawImage(bitmap,(size-w)/2,(size-h)/2,w,h);
+  bitmap.close?.();
+  return await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+}
+
+/* Minimal ZIP writer (STORE method): creates a standards-compliant ZIP without external libraries. */
+const crcTable = (()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1);t[n]=c>>>0;}return t;})();
+function crc32(bytes){let c=0xffffffff;for(const b of bytes)c=crcTable[(c^b)&255]^(c>>>8);return (c^0xffffffff)>>>0;}
+function u16(v){return new Uint8Array([v&255,(v>>>8)&255]);}
+function u32(v){return new Uint8Array([v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255]);}
+function join(parts){let len=parts.reduce((s,p)=>s+p.length,0),out=new Uint8Array(len),off=0;for(const p of parts){out.set(p,off);off+=p.length;}return out;}
+function dosDateTime(){const d=new Date();return {time:(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),date:((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate()};}
+function makeZip(files){
+  const enc=new TextEncoder(),locals=[],centrals=[];let offset=0;const dt=dosDateTime();
+  for(const f of files){
+    const name=enc.encode(f.name),data=f.data instanceof Uint8Array?f.data:new Uint8Array(f.data),crc=crc32(data);
+    const local=join([u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(dt.time),u16(dt.date),u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0),name,data]);
+    locals.push(local);
+    const central=join([u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(dt.time),u16(dt.date),u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(offset),name]);
+    centrals.push(central);offset+=local.length;
+  }
+  const centralData=join(centrals),localData=join(locals);
+  const end=join([u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),u32(centralData.length),u32(localData.length),u16(0)]);
+  return new Blob([localData,centralData,end],{type:'application/zip'});
+}
+$('buildBtn').addEventListener('click', async ()=>{
+  const btn=$('buildBtn'),status=$('status');btn.disabled=true;status.className='status';status.textContent='جارٍ تجهيز الملفات...';
+  try{
+    const name=$('appName').value.trim()||'My PWA';
+    const shortName=$('shortName').value.trim()||name.slice(0,20);
+    const theme=$('themeColor').value,bg=$('bgColor').value;
+    const source=await htmlFile.text();
+    const modified=injectPwa(source,theme,$('addTheme').checked,$('addSW').checked);
+    const icon192=await makeIcon(iconFile,192),icon512=await makeIcon(iconFile,512);
+    const manifest={
+      name,short_name:shortName,start_url:'./',scope:'./',display:'standalone',
+      background_color:bg,theme_color:theme,
+      icons:[
+        {src:'icons/icon-192.png',sizes:'192x192',type:'image/png',purpose:'any'},
+        {src:'icons/icon-512.png',sizes:'512x512',type:'image/png',purpose:'any'}
+      ]
+    };
+    const sw=`const CACHE_NAME = 'pwa-${Date.now().toString(36)}';\nconst APP_SHELL = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];\nself.addEventListener('install', event => {\n  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));\n});\nself.addEventListener('activate', event => {\n  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim()));\n});\nself.addEventListener('fetch', event => {\n  if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) return;\n  event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {\n    const copy = response.clone();\n    if (response.ok) caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));\n    return response;\n  }).catch(() => caches.match('./index.html'))));\n});\n`;
+    const readme=`${name}\n${'='.repeat(name.length)}\n\nمحتويات المشروع:\n- index.html: صفحتك الأصلية بعد إضافة ربط PWA.\n- manifest.json: بيانات التطبيق وأيقوناته.\n- sw.js: التخزين المؤقت والعمل دون اتصال للملفات التي تم تحميلها.\n- icons/: أيقونات التطبيق بمقاسي 192 و512.\n\nالنشر:\n1) ارفع محتويات هذا المجلد إلى استضافة تدعم HTTPS.\n2) افتح رابط الصفحة في متصفح متوافق.\n3) اختر تثبيت التطبيق أو إضافته إلى الشاشة الرئيسية.\n\nملاحظات:\n- تم الحفاظ على أكواد HTML وCSS وJavaScript الموجودة في الملف المرفوع، مع إضافة إعدادات PWA فقط.\n- إذا كان ملف HTML يعتمد على ملفات محلية منفصلة غير مضمنة داخله، انقل تلك الملفات إلى المسارات نفسها على الاستضافة؛ هذه الأداة لا تستقبل مجلداً كاملاً.\n- Service Worker وميزة التثبيت تتطلبان HTTPS (أو localhost أثناء التطوير).\n- بعض وظائف الصفحة التي تعتمد على الإنترنت لن تعمل دون اتصال.\n`;
+    const enc=new TextEncoder();
+    const files=[
+      {name:'index.html',data:enc.encode(modified)},
+      {name:'manifest.json',data:enc.encode(JSON.stringify(manifest,null,2))},
+      {name:'sw.js',data:enc.encode(sw)},
+      {name:'icons/icon-192.png',data:new Uint8Array(await icon192.arrayBuffer())},
+      {name:'icons/icon-512.png',data:new Uint8Array(await icon512.arrayBuffer())},
+      {name:'README.txt',data:enc.encode(readme)}
+    ];
+    const zip=makeZip(files),url=URL.createObjectURL(zip),a=document.createElement('a');
+    a.href=url;a.download=safeFileName(name).replace(/\s+/g,'-')+'-PWA.zip';document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+    status.className='status good';status.textContent='تم إنشاء المشروع وتنزيل ملف ZIP بنجاح.';
+  }catch(err){console.error(err);status.className='status bad';status.textContent='تعذر إنشاء المشروع: '+(err.message||'حدث خطأ غير متوقع.');}
+  finally{btn.disabled=!(htmlFile&&iconFile);}
+});
+</script>
+</body>
+</html>
